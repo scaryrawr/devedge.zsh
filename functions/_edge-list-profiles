@@ -1,0 +1,34 @@
+#autoload
+# Lists Edge profiles as JSON with directory, email, and flavor
+
+local -a flavors json_objects
+local edge_flavor base_dir prefs_file profile_dir profile_name email
+
+flavors=("${(@f)$(_edge-list-flavors)}")
+
+for edge_flavor in "${flavors[@]}"; do
+    base_dir="$HOME/Library/Application Support/$edge_flavor"
+
+    # Find all profile directories (Default, Profile 1, Profile 2, etc.)
+    for prefs_file in "$base_dir"/*/Preferences(N); do
+        if [[ -f "$prefs_file" ]]; then
+            profile_dir="${prefs_file:h}"
+            profile_name="${profile_dir:t}"
+            email=$(jq -r '.account_info[0].email // empty' "$prefs_file" 2>/dev/null)
+
+            # Build JSON object for this profile
+            json_objects+="$(jq -n \
+                --arg profileDirectory "$profile_name" \
+                --arg email "$email" \
+                --arg edgeFlavor "$edge_flavor" \
+                '{profileDirectory: $profileDirectory, email: $email, edgeFlavor: $edgeFlavor}')"
+        fi
+    done
+done
+
+# Combine all objects into a JSON array
+if (( ${#json_objects[@]} > 0 )); then
+    printf '%s\n' "${json_objects[@]}" | jq -s '.'
+else
+    echo '[]'
+fi

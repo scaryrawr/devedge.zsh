@@ -1,0 +1,33 @@
+#compdef edge
+# Completions for the edge function
+
+_edge() {
+    local curcontext="$curcontext" state line
+    typeset -A opt_args
+    local -a flavors emails
+
+    _arguments -C \
+        '--flavor=[Edge flavor to launch]:flavor:->flavors' \
+        '--profile=[Profile email to use]:email:->emails' \
+        '--debug[Enable remote debugging]::port:_guard "[0-9]#" "port number (default: 9222)"' \
+        '*:url:_urls'
+
+    case $state in
+        flavors)
+            flavors=("${(@f)$(_edge-list-flavors)}")
+            _describe 'Edge flavor' flavors
+            ;;
+        emails)
+            # Check if --flavor was specified earlier in the command line
+            local flavor="${opt_args[--flavor]}"
+            if [[ -n "$flavor" ]]; then
+                emails=("${(@f)$(_edge-list-emails --flavor="$flavor")}")
+            else
+                emails=("${(@f)$(_edge-list-emails --flavor="Microsoft Edge")}")
+            fi
+            _describe 'profile email' emails
+            ;;
+    esac
+}
+
+_edge "$@"
