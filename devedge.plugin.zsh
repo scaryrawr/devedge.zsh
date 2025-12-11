@@ -5,10 +5,7 @@
 fpath=("${0:A:h}/functions" $fpath)
 
 # Autoload helper functions
-autoload -Uz _edge-list-flavors _edge-list-profiles _edge-list-emails
-
-# Initialize completions if not already done
-autoload -Uz compinit && compinit -C
+autoload -Uz _edge-list-flavors _edge-list-profiles _edge-list-emails _edge
 
 # Main edge function
 edge() {
